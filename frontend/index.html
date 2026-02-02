@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>idesignmylife - Assessment Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 3s linear infinite',
+                        'pulse-slow': 'pulse 3s ease-in-out infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        scaleIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.9)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        .option-card.selected {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        .fade-enter {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-50 font-sans antialiased">
+    <div id="app" class="min-h-full">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="fixed inset-0 gradient-bg flex items-center justify-center z-50">
+            <div class="text-center">
+                <div class="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <p class="text-white text-lg font-medium">Loading Assessment Platform...</p>
+            </div>
+        </div>
+
+        <!-- Main Application -->
+        <div id="main-app" class="hidden">
+            <!-- Navigation -->
+            <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-40">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between h-16">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 flex items-center">
+                                <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                </svg>
+                                <span id="app-title" class="ml-3 text-xl font-bold gradient-text">idesignmylife</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <span id="timer-display" class="hidden px-4 py-2 bg-red-50 text-red-600 rounded-full font-mono font-semibold text-lg">
+                                <svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span id="timer-text">20:00</span>
+                            </span>
+                            <button id="reset-btn" onclick="resetSession()" class="text-gray-500 hover:text-gray-700 p-2 rounded-lg hover:bg-gray-100 transition-colors" title="Reset Session">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Screen: Home/Lobby -->
+            <section id="screen-home" class="min-h-[calc(100vh-4rem)]">
+                <div class="gradient-bg py-20">
+                    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-6 animate-fade-in">
+                            Course Assessment Portal
+                        </h1>
+                        <p class="text-xl text-white/80 mb-8 max-w-2xl mx-auto animate-slide-up">
+                            Transform your learning with AI-powered assessments. Test your knowledge from video transcripts in Hindi, Hinglish, and English.
+                        </p>
+                        
+                        <!-- Stats Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10 max-w-2xl mx-auto">
+                            <div class="glass-effect rounded-xl p-4 animate-scale-in" style="animation-delay: 0.1s">
+                                <div class="text-3xl font-bold text-primary-600" id="stat-questions">15</div>
+                                <div class="text-sm text-gray-600">Questions</div>
+                            </div>
+                            <div class="glass-effect rounded-xl p-4 animate-scale-in" style="animation-delay: 0.2s">
+                                <div class="text-3xl font-bold text-primary-600" id="stat-time">20</div>
+                                <div class="text-sm text-gray-600">Minutes</div>
+                            </div>
+                            <div class="glass-effect rounded-xl p-4 animate-scale-in" style="animation-delay: 0.3s">
+                                <div class="text-3xl font-bold text-primary-600 capitalize" id="stat-difficulty">Mix</div>
+                                <div class="text-sm text-gray-600">Difficulty</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Section -->
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10">
+                    <div class="bg-white rounded-2xl shadow-xl p-8">
+                        <!-- Upload Section -->
+                        <div id="upload-section">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                                <svg class="w-6 h-6 mr-2 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                                Step 1: Load Content
+                            </h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Upload Transcript -->
+                                <div class="border-2 border-dashed border-gray-200 rounded-xl p-6 hover:border-primary-400 transition-colors cursor-pointer" onclick="document.getElementById('transcript-input').classList.toggle('hidden')">
+                                    <div class="text-center">
+                                        <svg class="w-12 h-12 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                        <h3 class="font-semibold text-gray-700 mb-1">Paste Transcript</h3>
+                                        <p class="text-sm text-gray-500">Upload transcript content directly</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Load from Drive -->
+                                <div class="border-2 border-dashed border-gray-200 rounded-xl p-6 hover:border-primary-400 transition-colors cursor-pointer" onclick="loadFromDrive()">
+                                    <div class="text-center">
+                                        <svg class="w-12 h-12 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                                        </svg>
+                                        <h3 class="font-semibold text-gray-700 mb-1">Load from Drive</h3>
+                                        <p class="text-sm text-gray-500">Fetch from Google Drive folder</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Transcript Input Area -->
+                            <div id="transcript-input" class="hidden mt-6 animate-fade-in">
+                                <textarea id="transcript-content" rows="8" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none" placeholder="Paste your video transcript here..."></textarea>
+                                <div class="flex justify-end mt-3">
+                                    <button onclick="uploadTranscript()" class="px-6 py-2.5 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors flex items-center">
+                                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                                        </svg>
+                                        Upload & Index
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Section -->
+                        <div id="status-section" class="hidden mt-8 p-4 bg-green-50 rounded-xl border border-green-200">
+                            <div class="flex items-center">
+                                <svg class="w-6 h-6 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div>
+                                    <p class="font-semibold text-green-800" id="status-title">Content Indexed Successfully</p>
+                                    <p class="text-sm text-green-600" id="status-message">1 file indexed and ready for assessment</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Start Test Button -->
+                        <div id="start-section" class="hidden mt-8 text-center">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center justify-center">
+                                <svg class="w-6 h-6 mr-2 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                Step 2: Begin Assessment
+                            </h2>
+                            <p class="text-gray-600 mb-6">Your content has been analyzed. Ready to generate your personalized test?</p>
+                            <button onclick="generateTest()" id="start-test-btn" class="px-8 py-4 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-xl font-semibold text-lg hover:from-primary-700 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl">
+                                <span class="flex items-center">
+                                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Generate & Start Test
+                                </span>
+                            </button>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="loading-state" class="hidden mt-8 text-center py-12">
+                            <div class="w-16 h-16 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin mx-auto mb-4"></div>
+                            <p class="text-gray-600 font-medium" id="loading-text">Analyzing content with AI...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Screen: Test -->
+            <section id="screen-test" class="hidden min-h-[calc(100vh-4rem)] bg-gray-50 py-8">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Progress Bar -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-medium text-gray-600">Progress</span>
+                            <span class="text-sm font-medium text-primary-600" id="progress-text">Question 1 of 15</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="progress-bar" class="bg-gradient-to-r from-primary-500 to-purple-500 h-2 rounded-full transition-all duration-300" style="width: 6.67%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div id="question-card" class="bg-white rounded-2xl shadow-lg p-8 animate-fade-in">
+                        <div class="mb-6">
+                            <span id="question-type-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-700">
+                                MCQ
+                            </span>
+                            <span id="question-topic" class="ml-2 text-sm text-gray-500"></span>
+                        </div>
+                        
+                        <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6">
+                            What is the main concept discussed in the video?
+                        </h2>
+
+                        <!-- MCQ Options -->
+                        <div id="mcq-options" class="space-y-3">
+                            <!-- Options will be generated dynamically -->
+                        </div>
+
+                        <!-- Subjective Answer -->
+                        <div id="subjective-input" class="hidden">
+                            <textarea id="subjective-answer" rows="5" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none" placeholder="Type your answer here..."></textarea>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-sm text-gray-500"><span id="char-count">0</span> / <span id="max-chars">300</span> characters</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <div class="flex justify-between items-center mt-6">
+                        <button id="prev-btn" onclick="prevQuestion()" class="px-6 py-3 bg-white text-gray-700 rounded-xl font-medium border border-gray-200 hover:bg-gray-50 transition-colors flex items-center disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                            Previous
+                        </button>
+                        
+                        <button id="next-btn" onclick="nextQuestion()" class="px-6 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors flex items-center">
+                            Next
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                        
+                        <button id="submit-btn" onclick="submitTest()" class="hidden px-8 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Submit Test
+                        </button>
+                    </div>
+
+                    <!-- Question Navigator -->
+                    <div class="mt-8 bg-white rounded-xl p-4 shadow">
+                        <p class="text-sm font-medium text-gray-600 mb-3">Quick Navigation</p>
+                        <div id="question-navigator" class="flex flex-wrap gap-2">
+                            <!-- Question buttons will be generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Screen: Results -->
+            <section id="screen-results" class="hidden min-h-[calc(100vh-4rem)] bg-gray-50 py-12">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Score Card -->
+                    <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 text-center">
+                        <h1 class="text-2xl font-bold text-gray-800 mb-6">Assessment Complete!</h1>
+                        
+                        <!-- Circular Score -->
+                        <div class="relative inline-flex items-center justify-center mb-6">
+                            <svg class="progress-ring w-48 h-48">
+                                <circle class="text-gray-200" stroke-width="12" stroke="currentColor" fill="transparent" r="86" cx="96" cy="96"/>
+                                <circle id="score-circle" class="progress-ring__circle text-primary-600" stroke-width="12" stroke="currentColor" fill="transparent" r="86" cx="96" cy="96" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/>
+                            </svg>
+                            <div class="absolute text-center">
+                                <span id="score-percentage" class="text-5xl font-bold gradient-text">0</span>
+                                <span class="text-2xl font-bold text-gray-400">%</span>
+                                <p class="text-sm text-gray-500 mt-1" id="score-detail">0 / 0</p>
+                            </div>
+                        </div>
+                        
+                        <p id="overall-feedback" class="text-gray-600 max-w-xl mx-auto"></p>
+                    </div>
+
+                    <!-- Strengths & Weaknesses -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <!-- Strengths -->
+                        <div class="bg-white rounded-xl shadow p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-800">You Nailed It!</h3>
+                            </div>
+                            <ul id="strengths-list" class="space-y-2 text-gray-600">
+                                <!-- Strengths will be populated -->
+                            </ul>
+                        </div>
+
+                        <!-- Weaknesses -->
+                        <div class="bg-white rounded-xl shadow p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
+                                    <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-800">Needs Review</h3>
+                            </div>
+                            <ul id="weaknesses-list" class="space-y-2 text-gray-600">
+                                <!-- Weaknesses will be populated -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Results -->
+                    <div class="bg-white rounded-xl shadow">
+                        <div class="p-6 border-b border-gray-100">
+                            <h3 class="text-lg font-semibold text-gray-800">Detailed Feedback</h3>
+                        </div>
+                        <div id="detailed-results" class="divide-y divide-gray-100">
+                            <!-- Question results will be populated -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-8 text-center">
+                        <button onclick="resetSession()" class="px-8 py-3 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-colors">
+                            Take Another Test
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
